@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VanillaSlick: documentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: documentación técnica clara, como la ficha de un instrumento; directa, sin adornos.
+   IDEA: un banco de pruebas: cada ejemplo es una pieza viva que se mueve junto a su código.
+   PICTURE: el carrusel principal en vivo, grande, sobre un campo azul noche, con su registro de eventos.
+   COLOUR and TYPE: navy #0b1433, escala #3b4fd8 → #4fc1c6 → #f7e463 → #e8452c; Red Hat Display / Text / Mono.
+   LAYOUT: banda héroe a todo el ancho; luego ejemplos en dos columnas (demo | código), tablas de referencia. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#0a0f22);--ink:light-dark(#141a33,#e7eaf6);--mute:light-dark(#5a6283,#9aa3c4);--line:light-dark(#dfe3ee,#222a48);--card:light-dark(#ffffff,#111833);--code:#0b1433;--navy:#0b1433;--blue:#3b4fd8;--teal:#4fc1c6;--sun:#f7e463;--red:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;margin-bottom:16px}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:10px}
+h3{font-size:20px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue)}
+code{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+:not(pre)>code{background:light-dark(#e9ecf6,#1b2346);padding:1px 6px;border-radius:5px}
+pre,.scroll{overflow-x:auto}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+.hero{background:var(--navy);color:#eef1ff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{color:#b9c2e8;font-size:17px}
+.hero .lead{font-size:18px;color:#dfe4ff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:14px;padding:6px 12px;border-radius:999px;background:#18234f;color:#cfd6fb}
+.stage{background:#111c45;border-radius:18px;padding:18px 18px 14px}
+.stage .slick-dots li button{background:#3a4677}
+.stage .slick-dots li.slick-active button{background:var(--sun)}
+.log{margin-top:14px;font:13px/1.5 "Red Hat Mono",monospace;color:#9fb0ff;height:66px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log b{color:var(--sun);font-weight:500}
+
+.toc{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+.toc a{flex:none;padding:10px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.toc a:hover,.toc a:focus-visible{background:light-dark(#e6e9f5,#18214a)}
+@media(min-width:900px){.toc{position:sticky;top:0}}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step .n{font:800 28px "Red Hat Display";color:var(--blue)}
+
+.inst{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 28px;align-items:start;margin-top:20px}
+.it{display:flex;gap:14px}.it .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 17px "Red Hat Display"}
+.it h3{margin:4px 0 6px}.it p{color:var(--mute)}
+@media(max-width:900px){.inst{grid-template-columns:minmax(0,1fr)}.inst>[data-code]{margin-bottom:14px}}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.cmp h3{font-size:15px;margin-bottom:8px;color:var(--mute);font-family:"Red Hat Text";font-weight:600}
+
+.codebox{position:relative;background:var(--code);color:#dfe5ff;border-radius:12px}
+.codebox pre{margin:0;padding:16px 18px;font:14px/1.6 "Red Hat Mono",monospace;tab-size:2}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:#1d2a5e;color:#dfe5ff;font:600 13px "Red Hat Text";cursor:pointer}
+.copy:hover{background:#2b3a7a}.copy:focus-visible{outline:2px solid var(--sun)}
+.k{color:#8fa2ff}.s{color:#8ee0c4}.c{color:#7380b3}.nm{color:var(--sun)}
+
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:28px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.ex .txt{grid-column:1/-1}
+.ex .txt p{color:var(--mute);margin:6px 0 0}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:light-dark(#eef0f8,#1a2246);color:var(--ink);font:600 15px "Red Hat Text";cursor:pointer}
+.btn:hover{border-color:var(--blue)}.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.range{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:15px;color:var(--mute)}
+.range input{flex:1;accent-color:var(--blue);height:44px}
+.range output{min-width:5ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.elog{margin-top:12px;font:13px/1.5 "Red Hat Mono",monospace;color:var(--mute);height:84px;overflow:auto;background:light-dark(#f3f5fb,#0d1430);border-radius:8px;padding:8px 10px}
+
+.card{display:flex;align-items:center;justify-content:center;height:150px;margin:0 6px;border-radius:12px;font:800 44px "Red Hat Display";color:#0b1433}
+.c0{background:var(--blue);color:#fff}.c1{background:var(--teal)}.c2{background:var(--sun)}.c3{background:var(--red);color:#fff}
+.slick-center .card{transform:scale(1.06)}.card{transition:transform .3s}
+.thumb .card{height:64px;font-size:22px;opacity:.55;cursor:pointer}
+.thumb .slick-current .card{opacity:1;outline:3px solid var(--ink);outline-offset:-3px}
+.vert .card{height:80px;margin:4px 0}
+.mini .card{height:70px;font-size:26px;margin:4px}
+.lz img{width:100%;height:150px;object-fit:cover;border-radius:12px;padding:0 6px;background:light-dark(#e6e9f5,#18214a)}
+.demo .slick-dots li button{background:light-dark(#c8cde0,#2f3866)}
+.demo .slick-dots li.slick-active button{background:var(--blue)}
+.demo .slick-prev,.demo .slick-next{background:rgba(11,20,51,.7)}
+
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);background:light-dark(#eef0f8,#151d40)}
+td:first-child{white-space:nowrap}
+td code{white-space:nowrap}
+.filter{width:100%;max-width:420px;min-height:44px;font-size:16px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 14px}
+.filter:focus-visible{outline:2px solid var(--blue)}
+.empty{padding:18px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+
+@media(max-width:900px){.hero .wrap,.ex{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.card{height:120px;font-size:34px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>VanillaSlick</h1>
+      <p class="lead">Un carrusel en JavaScript puro, en un solo archivo y sin dependencias.</p>
+      <p>Modo infinito, arrastre con el dedo o el mouse, responsive, fundido, miniaturas sincronizadas y carga diferida de imágenes. Arrastra el carrusel o usa las flechas del teclado: abajo ves los eventos que va disparando.</p>
+      <div class="chips"><span class="chip">0 dependencias</span><span class="chip">49 opciones</span><span class="chip">13 métodos</span><span class="chip">11 eventos</span></div>
+    </div>
+    <div class="stage">
+      <div id="hero"></div>
+      <div class="log" id="heroLog" aria-live="polite"><div>Esperando el primer cambio…</div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Secciones"><div class="scroll">
+  <a href="#instalar">Instalación</a><a href="#completa">Página completa</a><a href="#mas">Más formas de usarlo</a><a href="#ejemplos">Ejemplos</a><a href="#opciones">Opciones</a><a href="#metodos">Métodos</a><a href="#eventos">Eventos</a><a href="#notas">Notas</a>
+</div></nav>
+
+<main>
+<section class="band" id="instalar"><div class="wrap">
+  <h2>Instalación</h2>
+  <p>No necesitas instalar nada más: ni otras librerías ni hojas de estilo. El archivo trae su propio CSS base y un tema sencillo para las flechas y los puntos.</p>
+
+  <div class="inst">
+    <div class="it"><div class="n">1</div><div><h3>Copia el archivo a tu proyecto</h3>
+      <p>Guarda <code>vanilla-slick.js</code> dentro de tu sitio, por ejemplo en una carpeta <code>js/</code>.</p></div></div>
+    <div data-code="tree"></div>
+
+    <div class="it"><div class="n">2</div><div><h3>Escribe el HTML del carrusel</h3>
+      <p>Un contenedor con una clase o un id. <strong>Cada hijo directo es un slide</strong> y puede tener lo que quieras adentro: una imagen, texto, una tarjeta de producto.</p></div></div>
+    <div data-code="html"></div>
+
+    <div class="it"><div class="n">3</div><div><h3>Carga el script</h3>
+      <p>Ponlo justo antes de cerrar <code>&lt;/body&gt;</code>, para que el HTML del carrusel ya exista cuando se ejecute.</p></div></div>
+    <div data-code="script"></div>
+
+    <div class="it"><div class="n">4</div><div><h3>Crea el carrusel</h3>
+      <p>Llama a <code>new VanillaSlick(selector, opciones)</code>. Guarda lo que devuelve en una variable si después quieres controlarlo desde tu código.</p></div></div>
+    <div data-code="init"></div>
+
+    <div class="it"><div class="n">5</div><div><h3>Dale tu estilo</h3>
+      <p>El carrusel agrega clases que puedes usar en tu CSS: <code>.slick-slide</code> (cada slide), <code>.slick-active</code> (los que se ven), <code>.slick-current</code> (el actual), <code>.slick-center</code> (en modo centrado), <code>.slick-prev</code> / <code>.slick-next</code> (flechas) y <code>.slick-dots</code> (puntos). El tema incluido tiene especificidad cero, así que cualquier regla tuya le gana.</p></div></div>
+    <div data-code="css"></div>
+  </div>
+</div></section>
+
+<section class="band" id="completa" style="padding-top:0"><div class="wrap">
+  <h2>Página completa</h2>
+  <p>Todo junto en un archivo listo para probar. Guárdalo como <code>index.html</code> en la misma carpeta donde está <code>js/vanilla-slick.js</code> y ábrelo en el navegador.</p>
+  <div data-code="full"></div>
+</div></section>
+
+<section class="band" id="mas" style="padding-top:0"><div class="wrap">
+  <h2>Más formas de usarlo</h2>
+  <div class="inst">
+    <div class="it"><div class="n">·</div><div><h3>Varios carruseles con la misma clase</h3>
+      <p>Si el selector encuentra varios elementos, se crea un carrusel para cada uno y recibes una lista.</p></div></div>
+    <div data-code="multi"></div>
+    <div class="it"><div class="n">·</div><div><h3>Opciones desde el HTML</h3>
+      <p>El atributo <code>data-slick</code> acepta las opciones en JSON. Tienen prioridad sobre las que pases en JavaScript.</p></div></div>
+    <div data-code="data"></div>
+    <div class="it"><div class="n">·</div><div><h3>Controlarlo desde tu código</h3>
+      <p>Con la variable que devuelve <code>new</code>, o en cualquier momento con <code>VanillaSlick.get(selector)</code>.</p></div></div>
+    <div data-code="ctrl"></div>
+    <div class="it"><div class="n">·</div><div><h3>Carrusel dentro de una pestaña o un modal</h3>
+      <p>Si el carrusel estaba oculto al crearse, llama a <code>setPosition()</code> cuando se muestre para que recalcule los tamaños.</p></div></div>
+    <div data-code="hidden"></div>
+    <div class="it"><div class="n">·</div><div><h3>Usar solo tu propio CSS</h3>
+      <p>Si prefieres escribir todos los estilos tú, desactiva el CSS incluido antes de crear cualquier carrusel. Tendrás que darle al menos <code>overflow: hidden</code> a <code>.slick-list</code> y <code>display: flex</code> a <code>.slick-track</code>.</p></div></div>
+    <div data-code="nocss"></div>
+  </div>
+</div></section>
+
+<section class="band" id="ejemplos" style="padding-top:0"><div class="wrap">
+  <h2>Ejemplos</h2>
+  <p>Cada ejemplo está funcionando en vivo; el código de al lado es exactamente el que lo crea.</p>
+  <div id="examples"></div>
+</div></section>
+
+<section class="band" id="opciones" style="padding-top:0"><div class="wrap">
+  <h2>Opciones</h2>
+  <p>Se pasan como segundo argumento: <code>new VanillaSlick('.x', { dots: true })</code>. Las que no indiques usan el valor por defecto.</p>
+  <label for="optFilter" class="note">Buscar opción</label><br>
+  <input id="optFilter" class="filter" type="search" placeholder="Ej.: autoplay, dots, responsive" autocomplete="off">
+  <table class="stack"><thead><tr><th>Opción</th><th>Por defecto</th><th>Qué hace</th></tr></thead><tbody id="optRows"></tbody></table>
+  <div class="empty" id="optEmpty" hidden>Ninguna opción coincide con la búsqueda.</div>
+</div></section>
+
+<section class="band" id="metodos" style="padding-top:0"><div class="wrap">
+  <h2>Métodos</h2>
+  <p>Se llaman sobre la instancia que devuelve <code>new VanillaSlick()</code> o <code>VanillaSlick.get(selector)</code>, por ejemplo <code>carrusel.slickNext()</code>. Los que no devuelven un valor se pueden encadenar.</p>
+  <table class="stack"><thead><tr><th>Método</th><th>Argumentos</th><th>Qué hace</th></tr></thead><tbody id="methRows"></tbody></table>
+</div></section>
+
+<section class="band" id="eventos" style="padding-top:0"><div class="wrap">
+  <h2>Eventos</h2>
+  <p>Con <code>carrusel.on('afterChange', fn)</code> el manejador recibe <code>(event, slick, ...argumentos)</code>. Con <code>addEventListener</code> los datos están en <code>e.detail</code>. Para escuchar <code>init</code>, registra el evento en el elemento antes de crear el carrusel.</p>
+  <table class="stack"><thead><tr><th>Evento</th><th>Argumentos</th><th>Cuándo ocurre</th></tr></thead><tbody id="evRows"></tbody></table>
+</div></section>
+
+<section class="band" id="notas" style="padding-top:0"><div class="wrap">
+  <h2>Notas</h2>
+  <ul>
+    <li>Con <code>fade: true</code> siempre se muestra un slide a la vez (<code>slidesToShow</code> y <code>slidesToScroll</code> pasan a 1). Con <code>centerMode</code>, <code>slidesToScroll</code> pasa a 1.</li>
+    <li>En <code>centerMode</code>, usa un número impar en <code>slidesToShow</code> para que el slide actual quede exactamente al centro.</li>
+    <li>El carrusel se recalcula solo cuando cambia el tamaño de la ventana o el ancho de su contenedor.</li>
+    <li>Los breakpoints de <code>responsive</code> aplican cuando el ancho es <em>menor</em> que el valor (o <em>mayor</em> con <code>mobileFirst: true</code>), y no se suman entre sí: cada uno parte de las opciones generales.</li>
+    <li>Funciona en todos los navegadores actuales (Chrome, Edge, Firefox, Safari en escritorio y celular).</li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">VanillaSlick 2.0.0 · los números en los slides son contenido de ejemplo.</div></footer>
+
+<script src="js/vanilla-slick.js"></script>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Resaltado mínimo de sintaxis
+function hl(src) {
+  return esc(src)
+    .replace(/(\/\/[^\n]*|&lt;!--[\s\S]*?--&gt;)/g, '<span class="c">$1</span>')
+    .replace(/(&#39;[^&\n]*?&#39;|&quot;[^&\n]*?&quot;)/g, '<span class="s">$1</span>')
+    .replace(/\b(new|const|function|return|true|false)\b/g, '<span class="k">$1</span>')
+    .replace(/\b(VanillaSlick)\b/g, '<span class="nm">$1</span>');
+}
+function codeBox(src) {
+  return '<div class="codebox"><button class="copy" type="button">Copiar</button><pre><code>' + hl(src) + '</code></pre></div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  const text = b.nextElementSibling.textContent;
+  const done = ok => { b.textContent = ok ? 'Copiado' : 'Selecciona y copia'; setTimeout(() => b.textContent = 'Copiar', 1600); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+});
+
+const SNIPS = {
+  tree: `mi-sitio/
+├── index.html
+├── css/
+│   └── estilos.css
+└── js/
+    └── vanilla-slick.js`,
+  html: `<div class="mi-carrusel">
+  <div><img src="img/foto-1.jpg" alt="Descripción 1"></div>
+  <div><img src="img/foto-2.jpg" alt="Descripción 2"></div>
+  <div><img src="img/foto-3.jpg" alt="Descripción 3"></div>
+  <div><img src="img/foto-4.jpg" alt="Descripción 4"></div>
+</div>`,
+  script: `  ...
+  <script src="js/vanilla-slick.js"><\/script>
+</body>`,
+  init: `<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const carrusel = new VanillaSlick('.mi-carrusel', {
+      slidesToShow: 3,
+      dots: true,
+      autoplay: true,
+      responsive: [
+        { breakpoint: 768, settings: { slidesToShow: 1 } }
+      ]
+    });
+  });
+<\/script>`,
+  css: `/* Espacio entre slides */
+.mi-carrusel .slick-slide { padding: 0 8px; }
+
+/* Flechas con tu color */
+.mi-carrusel .slick-prev,
+.mi-carrusel .slick-next { background: #6b3e26; }
+
+/* Punto activo */
+.mi-carrusel .slick-dots .slick-active button { background: #6b3e26; }`,
+  full: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi carrusel</title>
+  <style>
+    body { max-width: 900px; margin: 40px auto; padding: 0 16px; font-family: sans-serif; }
+    .mi-carrusel .slick-slide { padding: 0 8px; }
+    .tarjeta { height: 180px; border-radius: 12px; background: #4fc1c6;
+               display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  </style>
+</head>
+<body>
+
+  <div class="mi-carrusel">
+    <div><div class="tarjeta">1</div></div>
+    <div><div class="tarjeta">2</div></div>
+    <div><div class="tarjeta">3</div></div>
+    <div><div class="tarjeta">4</div></div>
+    <div><div class="tarjeta">5</div></div>
+  </div>
+
+  <script src="js/vanilla-slick.js"><\/script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      new VanillaSlick('.mi-carrusel', {
+        slidesToShow: 3,
+        dots: true,
+        responsive: [
+          { breakpoint: 768, settings: { slidesToShow: 1 } }
+        ]
+      });
+    });
+  <\/script>
+</body>
+</html>`,
+  multi: `// Un carrusel por cada .galeria de la página
+const galerias = new VanillaSlick('.galeria', { dots: true });`,
+  data: `<div class="mi-carrusel" data-slick='{"slidesToShow": 2, "dots": true}'>
+  ...
+</div>`,
+  ctrl: `const carrusel = new VanillaSlick('#destacados', { infinite: false });
+
+document.querySelector('#ver-ultimo').addEventListener('click', () => {
+  carrusel.slickGoTo(carrusel.slideCount - 1);
+});
+
+carrusel.on('afterChange', (event, slick, actual) => {
+  console.log('Ahora se ve el slide', actual);
+});
+
+// Desde otro archivo o más adelante:
+VanillaSlick.get('#destacados').slickPause();`,
+  hidden: `pestana.addEventListener('click', () => {
+  panel.hidden = false;
+  VanillaSlick.get('#carrusel-del-panel').setPosition();
+});`,
+  nocss: `VanillaSlick.autoCSS = false;   // antes de cualquier new VanillaSlick(...)
+new VanillaSlick('.mi-carrusel', { dots: true });`
+};
+document.querySelectorAll('[data-code]').forEach(el => { el.innerHTML = codeBox(SNIPS[el.dataset.code]); });
+
+// Generadores de slides de ejemplo
+const cards = (n, cls = '') => Array.from({length: n}, (_, i) => `<div class="${cls}"><div class="card c${i % 4}">${i + 1}</div></div>`).join('');
+const svgImg = (i) => {
+  const cols = ['#3b4fd8', '#4fc1c6', '#f7e463', '#e8452c'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="${cols[i % 4]}"/><circle cx="${120 + i * 70}" cy="150" r="90" fill="#0b1433" opacity=".25"/><text x="300" y="185" font-family="sans-serif" font-size="110" font-weight="800" text-anchor="middle" fill="#0b1433">${i + 1}</text></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+};
+
+const EXAMPLES = [
+  { id: 'basico', title: 'Básico', desc: 'Tres slides visibles, puntos y flechas.', html: cards(8),
+    code: `new VanillaSlick('#basico', {
+  slidesToShow: 3,
+  slidesToScroll: 1,
+  dots: true
+});` },
+  { id: 'autoplay', title: 'Autoplay', desc: 'Avanza solo cada 2 segundos y se pausa al pasar el mouse por encima.', html: cards(6),
+    code: `new VanillaSlick('#autoplay', {
+  slidesToShow: 2,
+  autoplay: true,
+  autoplaySpeed: 2000,
+  pauseOnHover: true
+});` },
+  { id: 'noinf', title: 'Sin bucle infinito', desc: 'Se detiene en los extremos; las flechas se deshabilitan y al arrastrar más allá del borde hay resistencia (edgeFriction).', html: cards(7),
+    code: `new VanillaSlick('#noinf', {
+  slidesToShow: 3,
+  slidesToScroll: 3,
+  infinite: false,
+  dots: true
+});` },
+  { id: 'resp', title: 'Responsive', desc: 'Mueve el control de ancho: cambian los slides visibles y bajo 300px el carrusel se desactiva (unslick). Aquí usa respondTo: "slider" para reaccionar al ancho del contenedor; por defecto usa la ventana.', html: cards(8), range: true,
+    code: `new VanillaSlick('#resp', {
+  slidesToShow: 4,
+  dots: true,
+  respondTo: 'slider',
+  responsive: [
+    { breakpoint: 640, settings: { slidesToShow: 2 } },
+    { breakpoint: 480, settings: { slidesToShow: 1, arrows: false } },
+    { breakpoint: 300, settings: 'unslick' }
+  ]
+});` },
+  { id: 'datos', title: 'Opciones en el HTML (data-slick)',
+    desc: 'Cada carrusel lleva sus opciones en el atributo data-slick, así que una sola línea de JavaScript crea los dos, cada uno con su configuración. Útil cuando el HTML sale de un CMS o una plantilla.',
+    raw: `<div class="carrusel-datos" data-slick='{"slidesToShow": 3, "dots": true}'>${cards(6)}</div>
+          <div class="carrusel-datos" style="margin-top:22px" data-slick='{"fade": true, "autoplay": true, "autoplaySpeed": 1800, "arrows": false, "dots": true}'>${cards(4)}</div>`,
+    run: `new VanillaSlick('.carrusel-datos');`,
+    code: `<!-- Atributo entre comillas simples,
+     JSON con comillas dobles -->
+<div class="carrusel-datos"
+     data-slick='{"slidesToShow": 3, "dots": true}'>
+  <div>1</div>
+  <div>2</div>
+  ...
+</div>
+
+<div class="carrusel-datos" data-slick='{
+  "fade": true,
+  "autoplay": true,
+  "autoplaySpeed": 1800,
+  "arrows": false,
+  "dots": true
+}'>
+  <div>1</div>
+  <div>2</div>
+  ...
+</div>
+
+<script>
+  // Una sola línea para todos: cada uno lee su data-slick
+  new VanillaSlick('.carrusel-datos');
+<\/script>` },
+  { id: 'prioridad', title: 'data-slick junto con opciones en JavaScript',
+    desc: 'Puedes poner opciones generales en JavaScript y ajustar un carrusel desde el HTML. Si la misma opción está en los dos lugares, gana la del data-slick: aquí JavaScript pide 2 slides y el HTML pide 4. El responsive también se puede escribir en JSON.',
+    attrs: `data-slick='{"slidesToShow": 4, "responsive": [{"breakpoint": 600, "settings": {"slidesToShow": 2}}]}'`, html: cards(8),
+    code: `<div id="prioridad" data-slick='{
+  "slidesToShow": 4,
+  "responsive": [
+    { "breakpoint": 600, "settings": { "slidesToShow": 2 } }
+  ]
+}'>
+  ...
+</div>
+
+<script>
+  new VanillaSlick('#prioridad', {
+    slidesToShow: 2,  // se ignora: el HTML dice 4
+    dots: true        // se usa: el HTML no la menciona
+  });
+<\/script>`,
+    run: `new VanillaSlick('#prioridad', { slidesToShow: 2, dots: true });` },
+  { id: 'centro', title: 'Modo centrado', desc: 'El slide activo queda en el centro y se asoman los vecinos. Haz clic en uno para ir a él.', html: cards(7),
+    code: `new VanillaSlick('#centro', {
+  centerMode: true,
+  centerPadding: '40px',
+  slidesToShow: 3,
+  focusOnSelect: true
+});` },
+  { id: 'galeria', title: 'Fundido con miniaturas', desc: 'Un carrusel con fade y otro de miniaturas conectados con asNavFor.', html: cards(6), extra: `<div id="galeria-nav" class="thumb" style="margin-top:10px">${cards(6)}</div>`,
+    code: `new VanillaSlick('#galeria', {
+  fade: true,
+  arrows: false,
+  asNavFor: '#galeria-nav'
+});
+new VanillaSlick('#galeria-nav', {
+  slidesToShow: 5,
+  asNavFor: '#galeria',
+  focusOnSelect: true,
+  centerMode: true,
+  centerPadding: '0px'
+});` },
+  { id: 'vertical', title: 'Vertical', desc: 'Se mueve de arriba hacia abajo; con verticalSwiping el gesto también es vertical.', html: cards(6), cls: 'vert',
+    code: `new VanillaSlick('#vertical', {
+  vertical: true,
+  verticalSwiping: true,
+  slidesToShow: 3
+});` },
+  { id: 'variable', title: 'Ancho variable', desc: 'Cada slide conserva su propio ancho.', html: [120, 220, 90, 260, 150, 200, 110].map((w, i) => `<div style="width:${w}px"><div class="card c${i % 4}">${i + 1}</div></div>`).join(''),
+    code: `new VanillaSlick('#variable', {
+  variableWidth: true,
+  slidesToShow: 1,
+  dots: true
+});` },
+  { id: 'lazy', title: 'Carga diferida', desc: 'Las imágenes usan data-lazy y solo cargan cuando su slide se ve. Cada carga dispara lazyLoaded.', html: Array.from({length: 6}, (_, i) => `<div><img data-lazy="${svgImg(i)}" alt="Imagen de ejemplo ${i + 1}"></div>`).join(''), cls: 'lz', log: 'lazyLoaded',
+    code: `// HTML: <div><img data-lazy="foto-1.jpg" alt=""></div>
+new VanillaSlick('#lazy', {
+  slidesToShow: 2,
+  lazyLoad: 'ondemand'
+});` },
+  { id: 'filas', title: 'Filas y columnas', desc: 'rows y slidesPerRow agrupan varios elementos en cada slide (aquí 2 × 3).', html: cards(18), cls: 'mini',
+    code: `new VanillaSlick('#filas', {
+  rows: 2,
+  slidesPerRow: 3,
+  dots: true
+});` },
+  { id: 'altura', title: 'Altura adaptable', desc: 'La altura del carrusel se ajusta a la del slide actual.', html: [110, 200, 140, 260, 90].map((h, i) => `<div><div class="card c${i % 4}" style="height:${h}px">${i + 1}</div></div>`).join(''),
+    code: `new VanillaSlick('#altura', {
+  adaptiveHeight: true,
+  dots: true
+});` },
+  { id: 'rtl', title: 'Derecha a izquierda', desc: 'Para sitios en árabe o hebreo: el orden y las flechas se invierten.', html: cards(6),
+    code: `new VanillaSlick('#rtl', {
+  rtl: true,
+  slidesToShow: 3
+});` },
+  { id: 'api', title: 'Métodos y eventos', desc: 'Los botones llaman a la API; el registro muestra los eventos que se disparan.', html: cards(5), api: true, log: 'beforeChange afterChange swipe edge reInit',
+    run: `new VanillaSlick('#api', { slidesToShow: 2, infinite: false });`,
+    code: `const c = new VanillaSlick('#api', { slidesToShow: 2, infinite: false });
+
+c.on('afterChange', (e, slick, actual) => console.log(actual));
+
+c.slickNext();
+c.slickGoTo(3);
+c.slickAdd('<div>Nuevo</div>');
+c.slickRemove(0);
+c.slickPause(); c.slickPlay();` }
+];
+
+const host = document.getElementById('examples');
+host.innerHTML = EXAMPLES.map(x => `
+  <article class="ex" id="ej-${x.id}">
+    <div class="txt"><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></div>
+    <div class="demo">
+      <div class="dw" id="w-${x.id}">${x.raw || `<div id="${x.id}" class="${x.cls || ''}" ${x.attrs || ''}>${x.html}</div>`}${x.extra || ''}</div>
+      ${x.range ? `<label class="range">Ancho <input type="range" id="r-${x.id}" min="0" max="100" value="100"><output id="o-${x.id}">100%</output></label>` : ''}
+      ${x.api ? `<div class="ctrls">
+        <button class="btn" data-a="prev" type="button">slickPrev</button>
+        <button class="btn" data-a="next" type="button">slickNext</button>
+        <button class="btn" data-a="goto" type="button">slickGoTo(3)</button>
+        <button class="btn" data-a="add" type="button">slickAdd</button>
+        <button class="btn" data-a="remove" type="button">slickRemove(0)</button>
+        <button class="btn" data-a="play" type="button">slickPlay</button>
+        <button class="btn" data-a="pause" type="button">slickPause</button>
+      </div>` : ''}
+      ${x.log ? `<div class="elog" id="l-${x.id}" aria-live="polite">Esperando eventos…</div>` : ''}
+    </div>
+    ${codeBox(x.code)}
+  </article>`).join('');
+
+// Crear cada carrusel con exactamente el código mostrado
+const inst = {};
+EXAMPLES.forEach(x => {
+  const el = document.getElementById(x.id) || document.querySelector('#w-' + x.id + ' > div');
+  if (x.log) {
+    const box = document.getElementById('l-' + x.id);
+    let first = true;
+    x.log.split(' ').forEach(name => el.addEventListener(name, e => {
+      if (first) { box.textContent = ''; first = false; }
+      const d = e.detail || {};
+      const parts = Object.keys(d).filter(k => k !== 'slick' && k !== 'args' && k !== 'image').map(k => k + '=' + (k === 'imageSource' ? '(imagen)' : d[k]));
+      const line = document.createElement('div');
+      line.textContent = name + (parts.length ? '  ' + parts.join(', ') : '');
+      box.prepend(line);
+    }));
+  }
+  try { new Function(x.run || x.code)(); } catch (err) { console.error(x.id, err); }
+  inst[x.id] = VanillaSlick.get(el);
+});
+
+// Control de ancho del ejemplo responsive (el slider va de 100% a 300px)
+const rng = document.getElementById('r-resp'), out = document.getElementById('o-resp'), wResp = document.getElementById('w-resp');
+rng.min = 0; rng.max = 100; rng.value = 100;
+rng.addEventListener('input', () => {
+  const full = wResp.parentElement.clientWidth - 32;
+  const px = Math.round(260 + (full - 260) * rng.value / 100);
+  wResp.style.width = rng.value == 100 ? '' : px + 'px';
+  out.textContent = rng.value == 100 ? '100%' : px + 'px';
+});
+
+// Botones de la API
+let added = 0;
+document.querySelector('#ej-api .ctrls').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  const c = VanillaSlick.get('#api');
+  if (!b || !c) return;
+  ({
+    prev: () => c.slickPrev(), next: () => c.slickNext(), goto: () => c.slickGoTo(3),
+    add: () => c.slickAdd(`<div><div class="card c${(added++) % 4}">N${added}</div></div>`),
+    remove: () => c.slickRemove(0),
+    play: () => c.slickSetOption('autoplaySpeed', 1500) && c.slickPlay(),
+    pause: () => c.slickPause()
+  })[b.dataset.a]();
+});
+
+// Carrusel principal del encabezado
+const heroLog = document.getElementById('heroLog');
+const heroEl = document.getElementById('hero');
+heroEl.innerHTML = cards(8);
+const hero = new VanillaSlick(heroEl, {
+  slidesToShow: 3, dots: true, autoplay: true, autoplaySpeed: 2600, swipeToSlide: true,
+  responsive: [{ breakpoint: 520, settings: { slidesToShow: 1 } }]
+});
+hero.on('beforeChange afterChange swipe', (e, slick, a, b) => {
+  const line = document.createElement('div');
+  line.innerHTML = '<b>' + esc(e.type) + '</b>  ' + esc(e.type === 'beforeChange' ? `${a + 1} → ${b + 1}` : e.type === 'swipe' ? a : `slide ${a + 1}`);
+  heroLog.prepend(line);
+  while (heroLog.children.length > 8) heroLog.lastChild.remove();
+});
+
+// Tablas de referencia
+const D = VanillaSlick.defaults;
+const OPTS = [
+  ['accessibility','Navegación con teclado (flechas ← →) y atributos ARIA.'],
+  ['adaptiveHeight','Ajusta la altura al slide actual (solo con slidesToShow: 1).'],
+  ['appendArrows','Elemento o selector donde se insertan las flechas.', 'el carrusel'],
+  ['appendDots','Elemento o selector donde se insertan los puntos.', 'el carrusel'],
+  ['arrows','Muestra las flechas anterior/siguiente.'],
+  ['asNavFor','Selector de otro carrusel que se mueve en sincronía con este.'],
+  ['autoplay','Avanza automáticamente.'],
+  ['autoplaySpeed','Milisegundos entre cada avance automático.'],
+  ['centerMode','Centra el slide actual y deja ver los vecinos.'],
+  ['centerPadding','Espacio lateral en centerMode (px o %).'],
+  ['cssEase','Curva de la transición CSS.'],
+  ['customPaging','Función (slider, i) que devuelve el HTML de cada punto.', 'botón con el número'],
+  ['dots','Muestra los puntos de paginación.'],
+  ['dotsClass','Clase de la lista de puntos.'],
+  ['draggable','Permite arrastrar con el mouse.'],
+  ['easing','Curva de la animación con JavaScript (cuando useCSS es false): linear, swing, easeInOutQuad… o una función.'],
+  ['edgeFriction','Resistencia al arrastrar más allá de los extremos (sin infinite).'],
+  ['fade','Cambia con fundido en lugar de deslizar.'],
+  ['focusOnChange','Pone el foco en el slide actual después de cada cambio.'],
+  ['focusOnSelect','Al hacer clic en un slide, va a ese slide.'],
+  ['infinite','Bucle infinito.'],
+  ['initialSlide','Slide con el que empieza (desde 0).'],
+  ['lazyLoad','Carga de imágenes con data-lazy: ondemand, progressive o anticipated.'],
+  ['mobileFirst','Los breakpoints se leen de menor a mayor (min-width).'],
+  ['nextArrow','HTML, selector o elemento de la flecha siguiente.', 'botón .slick-next'],
+  ['pauseOnDotsHover','Pausa el autoplay con el mouse sobre los puntos.'],
+  ['pauseOnFocus','Pausa el autoplay cuando algo dentro tiene el foco.'],
+  ['pauseOnHover','Pausa el autoplay con el mouse encima.'],
+  ['prevArrow','HTML, selector o elemento de la flecha anterior.', 'botón .slick-prev'],
+  ['respondTo','Ancho que leen los breakpoints: window, slider o min.'],
+  ['responsive','Lista de { breakpoint, settings }. settings puede ser "unslick".'],
+  ['rows','Filas por slide (agrupa elementos).'],
+  ['rtl','Dirección de derecha a izquierda.'],
+  ['slide','Selector de los hijos que son slides.', 'todos los hijos'],
+  ['slidesPerRow','Elementos por fila cuando rows o slidesPerRow es mayor que 1.'],
+  ['slidesToScroll','Cuántos slides avanza cada paso.'],
+  ['slidesToShow','Cuántos slides se ven a la vez.'],
+  ['speed','Duración de la animación en milisegundos.'],
+  ['swipe','Permite deslizar con el dedo.'],
+  ['swipeToSlide','Al soltar, va al slide más cercano, sin importar slidesToScroll.'],
+  ['touchMove','El carrusel sigue el dedo o el mouse mientras se arrastra.'],
+  ['touchThreshold','Distancia mínima para cambiar: ancho / touchThreshold.'],
+  ['useCSS','Anima con transiciones CSS (si es false, con JavaScript y easing).'],
+  ['useTransform','Usa transform en lugar de left/top.'],
+  ['variableWidth','Cada slide mantiene su propio ancho.'],
+  ['vertical','Carrusel vertical.'],
+  ['verticalSwiping','El gesto de deslizar también es vertical.'],
+  ['waitForAnimate','Ignora clics mientras termina la animación.'],
+  ['zIndex','z-index base de los slides (en fade).']
+];
+const fmt = v => typeof v === 'function' ? 'función' : v === null ? 'null' : typeof v === 'string' ? (v.startsWith('<') ? '' : `'${v}'`) : String(v);
+const optRows = document.getElementById('optRows');
+optRows.innerHTML = OPTS.map(([n, d, alt]) => `<tr data-n="${esc(n.toLowerCase() + ' ' + d.toLowerCase())}"><td><code>${esc(n)}</code></td><td><code>${esc(alt || fmt(D[n]))}</code></td><td>${esc(d)}</td></tr>`).join('');
+document.getElementById('optFilter').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  let shown = 0;
+  optRows.querySelectorAll('tr').forEach(tr => { const ok = !q || tr.dataset.n.includes(q); tr.hidden = !ok; if (ok) shown++; });
+  document.getElementById('optEmpty').hidden = shown > 0;
+});
+
+const METH = [
+  ['slickCurrentSlide','—','Devuelve el índice del slide actual.'],
+  ['slickGoTo','índice, sinAnimar','Va al slide indicado.'],
+  ['slickNext','—','Avanza.'],
+  ['slickPrev','—','Retrocede.'],
+  ['slickPause','—','Pausa el autoplay.'],
+  ['slickPlay','—','Activa y reanuda el autoplay.'],
+  ['slickAdd','html o elemento, índice, antes','Agrega un slide (al final, o después/antes del índice).'],
+  ['slickRemove','índice, anterior, todos','Quita un slide (o todos con el tercer argumento en true).'],
+  ['slickFilter','selector o función (i, el)','Muestra solo los slides que coinciden.'],
+  ['slickUnfilter','—','Quita el filtro.'],
+  ['slickGetOption','nombre','Devuelve el valor actual de una opción.'],
+  ['slickSetOption','nombre, valor, refrescar','Cambia una opción; con refrescar en true reconstruye el carrusel. También acepta un objeto.'],
+  ['unslick','—','Destruye el carrusel y deja el HTML como estaba.'],
+  ['getSlick','—','Devuelve la instancia (también VanillaSlick.get(selector)).'],
+  ['setPosition','—','Recalcula tamaños y posición (útil si el carrusel estaba oculto).'],
+  ['on / off','eventos, función','Escucha o deja de escuchar uno o varios eventos (separados por espacio).']
+];
+document.getElementById('methRows').innerHTML = METH.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+const EV = [
+  ['init','slick','Al terminar de crear el carrusel.'],
+  ['reInit','slick','Al reconstruirlo (breakpoint, slickAdd, slickSetOption…).'],
+  ['beforeChange','slick, actual, siguiente','Justo antes de cambiar de slide.'],
+  ['afterChange','slick, actual','Al terminar el cambio.'],
+  ['breakpoint','slick, breakpoint','Al entrar o salir de un breakpoint.'],
+  ['setPosition','slick','Cada vez que recalcula tamaños.'],
+  ['swipe','slick, dirección','Después de un deslizamiento que cambia el slide.'],
+  ['edge','slick, dirección','Al arrastrar contra un extremo (sin infinite).'],
+  ['lazyLoaded','slick, imagen, src','Al cargar una imagen diferida.'],
+  ['lazyLoadError','slick, imagen, src','Si una imagen diferida falla.'],
+  ['destroy','slick','Antes de destruir el carrusel (unslick).']
+];
+document.getElementById('evRows').innerHTML = EV.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

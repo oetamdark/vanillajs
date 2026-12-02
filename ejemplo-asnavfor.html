@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejemplo asNavFor — VanillaSlick</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px; font-family: system-ui, sans-serif; background: #f5f6fa; color: #141a33; }
+  .contenedor { max-width: 760px; margin: 0 auto 56px; }
+  h2 { margin: 0 0 6px; }
+  p { margin: 0 0 18px; color: #5a6283; }
+
+  /* ── Ejemplo 1: galería de producto ── */
+  .galeria-principal img {
+    width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px;
+  }
+  .galeria-miniaturas { margin-top: 10px; }
+  .galeria-miniaturas .slick-slide { padding: 0 5px; cursor: pointer; }
+  .galeria-miniaturas img {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px;
+    opacity: .5; transition: opacity .2s;
+  }
+  /* La miniatura de la foto que se está viendo */
+  .galeria-miniaturas .slick-current img { opacity: 1; outline: 3px solid #3b4fd8; outline-offset: -3px; }
+
+  /* ── Ejemplo 2: textos sincronizados con imágenes ── */
+  .sync { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+  .sync-imagenes img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+  .sync-textos .slick-slide { padding: 8px 4px; }
+  .sync-textos h3 { margin: 0 0 8px; font-size: 24px; }
+  @media (max-width: 600px) { .sync { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ EJEMPLO 1: carrusel principal + miniaturas ═══════════ -->
+<section class="contenedor">
+  <h2>Galería con miniaturas</h2>
+  <p>Haz clic en una miniatura o usa las flechas: los dos carruseles se mueven juntos.</p>
+
+  <div class="galeria-principal">
+    <div><img src="https://picsum.photos/seed/cafe1/1200/750" alt="Foto 1"></div>
+    <div><img src="https://picsum.photos/seed/cafe2/1200/750" alt="Foto 2"></div>
+    <div><img src="https://picsum.photos/seed/cafe3/1200/750" alt="Foto 3"></div>
+    <div><img src="https://picsum.photos/seed/cafe4/1200/750" alt="Foto 4"></div>
+    <div><img src="https://picsum.photos/seed/cafe5/1200/750" alt="Foto 5"></div>
+    <div><img src="https://picsum.photos/seed/cafe6/1200/750" alt="Foto 6"></div>
+  </div>
+
+  <div class="galeria-miniaturas">
+    <div><img src="https://picsum.photos/seed/cafe1/300/225" alt=""></div>
+    <div><img src="https://picsum.photos/seed/cafe2/300/225" alt=""></div>
+    <div><img src="https://picsum.photos/seed/cafe3/300/225" alt=""></div>
+    <div><img src="https://picsum.photos/seed/cafe4/300/225" alt=""></div>
+    <div><img src="https://picsum.photos/seed/cafe5/300/225" alt=""></div>
+    <div><img src="https://picsum.photos/seed/cafe6/300/225" alt=""></div>
+  </div>
+</section>
+
+<!-- ═══════════ EJEMPLO 2: textos + imágenes sincronizados ═══════════ -->
+<section class="contenedor">
+  <h2>Texto e imagen sincronizados</h2>
+  <p>Al deslizar cualquiera de los dos, el otro lo sigue.</p>
+
+  <div class="sync">
+    <div class="sync-imagenes">
+      <div><img src="https://picsum.photos/seed/finca1/600/600" alt="Paso 1"></div>
+      <div><img src="https://picsum.photos/seed/finca2/600/600" alt="Paso 2"></div>
+      <div><img src="https://picsum.photos/seed/finca3/600/600" alt="Paso 3"></div>
+      <div><img src="https://picsum.photos/seed/finca4/600/600" alt="Paso 4"></div>
+    </div>
+    <div class="sync-textos">
+      <div><h3>1. Cosecha</h3><p>Se recogen a mano solo los granos maduros.</p></div>
+      <div><h3>2. Despulpado</h3><p>Se separa la pulpa del grano el mismo día.</p></div>
+      <div><h3>3. Secado</h3><p>El grano se seca al sol durante varios días.</p></div>
+      <div><h3>4. Tostión</h3><p>Se tuesta en pequeños lotes antes de empacar.</p></div>
+    </div>
+  </div>
+</section>
+
+<script src="js/vanilla-slick.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ── Ejemplo 1 ──────────────────────────────────────────────
+     Cada carrusel apunta al otro con asNavFor.               */
+  new VanillaSlick('.galeria-principal', {
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: true,
+    fade: true,                         // cambia con fundido
+    asNavFor: '.galeria-miniaturas'     // ← mueve las miniaturas
+  });
+
+  new VanillaSlick('.galeria-miniaturas', {
+    slidesToShow: 5,                    // número impar para que la actual quede al centro
+    slidesToScroll: 1,
+    asNavFor: '.galeria-principal',     // ← mueve el principal
+    arrows: false,
+    focusOnSelect: true,                // clic en una miniatura = ir a esa foto
+    centerMode: true,
+    centerPadding: '0px',
+    responsive: [
+      { breakpoint: 500, settings: { slidesToShow: 3 } }
+    ]
+  });
+
+  /* ── Ejemplo 2 ────────────────────────────────────────────── */
+  new VanillaSlick('.sync-imagenes', {
+    arrows: true,
+    dots: true,
+    asNavFor: '.sync-textos'
+  });
+
+  new VanillaSlick('.sync-textos', {
+    arrows: false,
+    fade: true,
+    adaptiveHeight: true,
+    asNavFor: '.sync-imagenes'
+  });
+
+});
+</script>
+</body>
+</html>
